@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Examination Response System | Logic Simulator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a1020;
+      --panel: #111a2d;
+      --panel-raised: #17233a;
+      --border: #263650;
+      --text: #edf3ff;
+      --muted: #9aabc4;
+      --blue: #70a9ff;
+      --green: #5de0a0;
+      --amber: #ffc96b;
+      --red: #ff7185;
+      --shadow: 0 16px 38px #02071155;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 12% 0%, #16335a66, transparent 38rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #91bdff;
+      outline-offset: 3px;
+    }
+    .page { width: min(1220px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 38px 0 24px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.12; letter-spacing: -.04em; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); font-size: 1rem; }
+    main { padding-bottom: 36px; }
+    .layout { display: grid; gap: 18px; }
+    .card {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(155deg, #16223a, var(--panel) 70%);
+      box-shadow: var(--shadow);
+    }
+    .section-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0; font-size: 1.12rem; letter-spacing: -.015em; }
+    h3 { margin: 0; font-size: 1rem; }
+    .hint { margin: 4px 0 0; color: var(--muted); font-size: .86rem; }
+    .teacher-controls, .toolbar, .button-row, .led-row, .live-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .control-group { display: grid; gap: 6px; min-width: 155px; }
+    .control-label, .small-label {
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 750;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 34px 8px 12px;
+      border: 1px solid #354867;
+      border-radius: 9px;
+      background: #0d1729;
+      color: var(--text);
+    }
+    .code-chip, .code-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      min-height: 34px;
+      padding: 5px 10px;
+      border: 1px solid #355078;
+      border-radius: 9px;
+      background: #0b1628;
+      color: #b8d5ff;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+    .teacher-code { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid #385178;
+      border-radius: 10px;
+      background: #1b2b47;
+      color: var(--text);
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .btn:hover { border-color: #7097cb; background: #243a5d; }
+    .btn:active, .btn.is-down { transform: translateY(1px); background: #31517d; }
+    .btn.primary { border-color: #407bd0; background: #2464bb; }
+    .btn.primary:hover { background: #2e76d2; }
+    .btn.warn { border-color: #8c563d; background: #452c2b; }
+    .btn.danger { border-color: #814456; background: #3c2332; }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+    .teams-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .team-card { padding: 17px; }
+    .team-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .team-number {
+      display: inline-grid;
+      width: 32px;
+      height: 32px;
+      margin-right: 8px;
+      place-items: center;
+      border: 1px solid #34517a;
+      border-radius: 9px;
+      background: #152943;
+      color: #acd0ff;
+      font-size: .88rem;
+    }
+    .team-title h3 { display: flex; align-items: center; }
+    .answer-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .answer-buttons .btn { padding-inline: 8px; }
+    .submit-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 15px; }
+    .submit-row .btn { flex: 1; }
+    .led-row { gap: 7px; }
+    .led {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .led-dot {
+      width: 10px;
+      height: 10px;
+      border: 1px solid #536176;
+      border-radius: 50%;
+      background: #344052;
+      box-shadow: inset 0 0 0 2px #202a3a;
+    }
+    .led.on { color: #d7ffe9; }
+    .led.on .led-dot {
+      border-color: #8dffc1;
+      background: var(--green);
+      box-shadow: 0 0 10px #5de0a077, inset 0 0 0 2px #b6ffd6;
+    }
+    .team-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid #273650;
+    }
+    .stored-answer { display: grid; gap: 5px; }
+    .score-wrap { display: grid; justify-items: center; gap: 4px; }
+    .seven-seg {
+      position: relative;
+      width: 54px;
+      height: 76px;
+      border: 1px solid #3a2531;
+      border-radius: 8px;
+      background: #160f18;
+      box-shadow: inset 0 0 12px #000;
+    }
+    .segment {
+      position: absolute;
+      border-radius: 4px;
+      background: #492c39;
+      opacity: .46;
+      transition: background .12s, opacity .12s, box-shadow .12s;
+    }
+    .segment.lit { background: #ff657e; opacity: 1; box-shadow: 0 0 8px #ff456b99; }
+    .segment.a, .segment.g, .segment.d { left: 12px; width: 30px; height: 5px; clip-path: polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%); }
+    .segment.a { top: 7px; }
+    .segment.g { top: 35px; }
+    .segment.d { bottom: 7px; }
+    .segment.f, .segment.b, .segment.e, .segment.c { width: 5px; height: 27px; clip-path: polygon(0 10%,50% 0,100% 10%,100% 90%,50% 100%,0 90%); }
+    .segment.f { top: 10px; left: 7px; }
+    .segment.b { top: 10px; right: 7px; }
+    .segment.e { bottom: 10px; left: 7px; }
+    .segment.c { right: 7px; bottom: 10px; }
+    .panel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; }
+    .signal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .signal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid #293953;
+      border-radius: 9px;
+      background: #0d1728;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .8rem;
+    }
+    .signal-value { color: var(--muted); font-weight: 900; }
+    .signal-value.high { color: var(--green); }
+    .table-wrap { overflow-x: auto; }
+    .compare-table { width: 100%; min-width: 330px; border-collapse: separate; border-spacing: 5px; text-align: center; }
+    .compare-table th { padding: 5px; color: var(--muted); font-size: .77rem; }
+    .compare-table td {
+      min-width: 42px;
+      height: 36px;
+      border: 1px solid #2a3952;
+      border-radius: 7px;
+      background: #0d1728;
+      color: #7f91ac;
+      font-size: .76rem;
+      font-weight: 800;
+    }
+    .compare-table td.match { color: var(--green); }
+    .compare-table td.current { outline: 2px solid var(--blue); outline-offset: 1px; background: #1a3454; color: #e8f3ff; }
+    .compare-table td.current.match { background: #164336; color: #d7ffe9; }
+    .toolbar { margin: 16px 0 0; }
+    .toolbar .hint { flex: 1 1 260px; }
+    .event-list, .test-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .event-list { max-height: 310px; overflow: auto; }
+    .event-list li, .test-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid #253650;
+      border-radius: 8px;
+      background: #0d1728;
+      color: #d9e5f7;
+      font-size: .85rem;
+    }
+    .event-time { flex: 0 0 auto; color: #8094b1; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .75rem; }
+    .empty-state { color: var(--muted) !important; }
+    .test-summary { margin: 0 0 12px; color: var(--muted); font-weight: 800; }
+    .test-list .pass { color: #bdf5d4; }
+    .test-list .fail { color: #ffb6c1; }
+    .test-mark { flex: 0 0 3.3em; font-weight: 900; }
+    details { padding: 0; }
+    details summary {
+      padding: 17px 20px;
+      cursor: pointer;
+      font-weight: 800;
+      list-style-position: inside;
+    }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    .details-content { padding: 6px 20px 19px; color: #c3d0e3; font-size: .9rem; }
+    .equations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 8px 0 0; padding-left: 20px; }
+    code { color: #b8d5ff; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    footer { padding: 22px 0 30px; border-top: 1px solid #1d2a3e; color: var(--muted); font-size: .82rem; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    @media (max-width: 760px) {
+      .panel-grid { grid-template-columns: 1fr; }
+      .teams-grid { gap: 12px; }
+      .card { padding: 16px; }
+      .team-card { padding: 14px; }
+    }
+    @media (max-width: 560px) {
+      .page { width: min(100% - 22px, 460px); }
+      header { padding-top: 27px; }
+      .teams-grid { grid-template-columns: 1fr; }
+      .teacher-controls { align-items: stretch; }
+      .control-group { flex: 1 1 100%; }
+      .teacher-code { justify-content: space-between; }
+      .toolbar { align-items: stretch; }
+      .toolbar .btn { flex: 1 1 100%; }
+      .equations { grid-template-columns: 1fr; }
+      .event-list { max-height: 250px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <p class="eyebrow">Digital Logic Design Lab</p>
+      <h1>Examination Response System</h1>
+      <p class="subtitle">Digital Logic Design Lab - Software Simulation</p>
+    </header>
+
+    <main class="layout">
+      <section class="card" aria-labelledby="teacher-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="teacher-heading">Teacher Control Panel</h2>
+            <p class="hint">Set the correct answer, evaluate once, or reset the round and scores.</p>
+          </div>
+        </div>
+        <div class="teacher-controls">
+          <label class="control-group" for="teacher-answer">
+            <span class="control-label">Correct answer</span>
+            <select id="teacher-answer" aria-label="Teacher correct answer">
+              <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+            </select>
+          </label>
+          <div class="teacher-code"><span class="control-label">T1T0</span><output id="teacher-code" class="code-chip" aria-live="polite">00</output></div>
+          <button type="button" class="btn primary" id="eval-button">EVAL</button>
+          <button type="button" class="btn warn" id="question-reset">Q_RST</button>
+          <button type="button" class="btn danger" id="score-reset">S_RST</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="teams-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="teams-heading">Contestant Teams</h2>
+            <p class="hint">Press and hold an answer, then submit to lock it in.</p>
+          </div>
+        </div>
+        <div class="teams-grid" id="teams"></div>
+      </section>
+
+      <section class="panel-grid" aria-label="Live circuit diagnostics">
+        <section class="card" aria-labelledby="signals-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="signals-heading">Live signals · Team 1</h2>
+              <p class="hint">Combinational nets update as inputs and flip-flops change.</p>
+            </div>
+          </div>
+          <div class="signal-grid" id="signal-grid"></div>
+        </section>
+        <section class="card" aria-labelledby="compare-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="compare-heading">4×4 Comparator</h2>
+              <p class="hint">Stored Team 1 answer (rows) vs teacher answer (columns).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="compare-table" id="compare-table" aria-label="Stored answer versus teacher answer comparator matrix"></table>
+          </div>
+        </section>
+      </section>
+
+      <section class="card" aria-labelledby="events-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="events-heading">Event log</h2>
+            <p class="hint">Most recent circuit and demo events (up to 20).</p>
+          </div>
+        </div>
+        <ol class="event-list" id="event-list" aria-live="polite"></ol>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="self-test">Run self-test</button>
+          <button type="button" class="btn primary" id="auto-demo">Auto demo</button>
+          <button type="button" class="btn warn" id="stop-demo" disabled>Stop</button>
+          <p class="hint" id="demo-status" aria-live="polite">Ready. The circuit starts in the reset state.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="test-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="test-heading">Self-test results</h2>
+            <p class="hint">Fourteen automated checks of the gate-level behavior.</p>
+          </div>
+        </div>
+        <p class="test-summary" id="test-summary">Not run yet.</p>
+        <ol class="test-list" id="test-list"><li class="empty-state">Run the self-test to verify the circuit.</li></ol>
+      </section>
+
+      <details class="card">
+        <summary>Logic equations</summary>
+        <div class="details-content">
+          <ul class="equations">
+            <li><code>CD = C OR D</code></li>
+            <li><code>BD = B OR D</code></li>
+            <li><code>ANY = A OR B OR C OR D</code></li>
+            <li><code>CLK_SEL = ANY AND NLOCK</code></li>
+            <li>On rising <code>CLK_SEL</code>: <code>S1 &lt;- CD</code>, <code>S0 &lt;- BD</code>, <code>SELD &lt;- 1</code></li>
+            <li>When <code>Q_RST = 0</code>: selection register, lock and evaluated flag clear asynchronously</li>
+            <li>On rising <code>SUBMIT</code>: <code>LOCK &lt;- SELD</code>; <code>NLOCK = NOT LOCK</code></li>
+            <li><code>D1 = S1 XOR T1</code>; <code>D0 = S0 XOR T0</code></li>
+            <li><code>MATCH_RAW = NOR(D1, D0)</code></li>
+            <li><code>SCORE_CLK_N = NAND(MATCH_RAW, LOCK, EVP)</code></li>
+            <li>On falling <code>SCORE_CLK_N</code>: BCD score increments, wrapping <code>9 -&gt; 0</code></li>
+            <li>When <code>S_RST = 1</code>: all BCD scores clear to <code>0</code></li>
+            <li>Answer encoding: <code>A/B/C/D = 00/01/10/11</code> (<code>T1T0</code>)</li>
+            <li><code>EVAL_N = NOT EVAL</code>; on rising <code>EVAL_N</code>: <code>EVD &lt;- 1</code></li>
+            <li><code>NEVD = NOT EVD</code>; <code>EVP = EVAL AND NEVD</code></li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Proteus mapping</summary>
+        <div class="details-content">
+          <ul class="equations">
+            <li>Encoder = <code>74LS32</code></li>
+            <li>Selection register = <code>74LS175</code></li>
+            <li>Lock flip-flop = <code>74LS74</code></li>
+            <li>Comparator = <code>74LS86 + 74LS02</code></li>
+            <li>Score gate = <code>74LS10</code></li>
+            <li>Counter = <code>74LS90</code></li>
+            <li>Decoder = <code>74LS47</code></li>
+            <li>Display = <code>7SEG-COM-ANODE</code></li>
+            <li>Evaluate-once = <code>EVAL -&gt; 74LS04 (U33:A) -&gt; 74LS74 second flip-flop (U5:B) -&gt; AND gate (U34) -&gt; EVP</code></li>
+          </ul>
+        </div>
+      </details>
+    </main>
+    <footer>Muhammad Muneeb Ur Rehman (FA25-BCS-118) | COMSATS University Islamabad, Sahiwal Campus | Instructor: Sir Kashif Rao | GitHub: M-Muneeb118</footer>
+  </div>
+
+  <script>
+    "use strict";
+
+    // STATE
+    const ANSWERS = ["A", "B", "C", "D"];
+    const CODES = { A: 0, B: 1, C: 2, D: 3 };
+    const SEGMENTS = {
+      0: ["a", "b", "c", "d", "e", "f"],
+      1: ["b", "c"],
+      2: ["a", "b", "d", "e", "g"],
+      3: ["a", "b", "c", "d", "g"],
+      4: ["b", "c", "f", "g"],
+      5: ["a", "c", "d", "f", "g"],
+      6: ["a", "c", "d", "e", "f", "g"],
+      7: ["a", "b", "c"],
+      8: ["a", "b", "c", "d", "e", "f", "g"],
+      9: ["a", "b", "c", "d", "f", "g"]
+    };
+    const state = {
+      teacher: "A",
+      eval: false,
+      questionReset: false,
+      scoreReset: false,
+      teams: Array.from({ length: 4 }, () => ({
+        inputs: { A: false, B: false, C: false, D: false, SUBMIT: false },
+        s1: 0,
+        s0: 0,
+        seld: 0,
+        lock: 0,
+        score: 0
+      })),
+      evaluated: 0,
+      previous: { clkSel: [0, 0, 0, 0], scoreClkN: [1, 1, 1, 1], submit: [false, false, false, false], evalN: true },
+      events: [],
+      selfTestResults: [],
+      demoTimer: null,
+      demoRunning: false,
+      suppressEvents: false
+    };
+    const signalNames = ["CD", "BD", "ANY", "CLK_SEL", "MATCH_RAW", "EVP", "NEVD", "SCORE_CLK_N"];
+    const teamRoot = document.getElementById("teams");
+
+    function codeBits(answer) {
+      return CODES[answer];
+    }
+
+    function bitsText(s1, s0) {
+      return String(s1) + String(s0);
+    }
+
+    function selectedAnswer(team) {
+      const code = (team.s1 << 1) | team.s0;
+      return ANSWERS[code] || "A";
+    }
+
+    function makeTeamCard(index) {
+      const team = document.createElement("article");
+      team.className = "card team-card";
+      team.id = "team-card-" + index;
+      team.innerHTML =
+        '<div class="team-title"><h3><span class="team-number">' + (index + 1) + '</span>Team ' + (index + 1) + '</h3>' +
+        '<span class="small-label">4-bit state</span></div>' +
+        '<div class="answer-buttons" aria-label="Team ' + (index + 1) + ' answer buttons">' +
+        ANSWERS.map((answer) => '<button type="button" class="btn answer-button" data-team="' + index + '" data-signal="' + answer + '" aria-label="Team ' + (index + 1) + ' answer ' + answer + '">' + answer + '</button>').join("") +
+        '</div>' +
+        '<div class="submit-row"><button type="button" class="btn primary" data-team="' + index + '" data-signal="SUBMIT" aria-label="Team ' + (index + 1) + ' submit answer">SUBMIT</button>' +
+        '<span class="small-label">Lock answer</span></div>' +
+        '<div class="led-row">' +
+        ["S1", "S0", "SELECTED", "LOCK"].map((label) => '<span class="led" data-led-team="' + index + '" data-led="' + label + '" aria-label="Team ' + (index + 1) + " " + label + ' LED off" role="img"><span class="led-dot" aria-hidden="true"></span>' + label + '</span>').join("") +
+        '</div>' +
+        '<div class="team-readout"><div class="stored-answer"><span class="small-label">Stored answer</span><span class="code-display" id="stored-' + index + '" aria-label="Team ' + (index + 1) + ' stored answer code 00">00</span></div>' +
+        '<div class="score-wrap"><span class="small-label">Score</span><div class="seven-seg" id="display-' + index + '" role="img" aria-label="Team ' + (index + 1) + ' score 0">' +
+        ["a", "b", "c", "d", "e", "f", "g"].map((segment) => '<span class="segment ' + segment + '" data-segment="' + index + '-' + segment + '" aria-hidden="true"></span>').join("") +
+        '</div></div></div>';
+      return team;
+    }
+
+    for (let index = 0; index < 4; index += 1) teamRoot.appendChild(makeTeamCard(index));
+    const signalGrid = document.getElementById("signal-grid");
+    signalNames.forEach((name) => {
+      const row = document.createElement("div");
+      row.className = "signal";
+      row.innerHTML = '<span>' + name + '</span><span class="signal-value" id="signal-' + name + '">0</span>';
+      signalGrid.appendChild(row);
+    });
+
+    // LOGIC
+    function deriveNets() {
+      const nets = [];
+      const teacherCode = codeBits(state.teacher);
+      for (let index = 0; index < state.teams.length; index += 1) {
+        const team = state.teams[index];
+        const { A, B, C, D } = team.inputs;
+        const cd = Number(C || D);
+        const bd = Number(B || D);
+        const any = Number(A || B || C || D);
+        const nlock = Number(!team.lock);
+        const clkSel = Number(Boolean(any && nlock));
+        const d1 = team.s1 ^ ((teacherCode >> 1) & 1);
+        const d0 = team.s0 ^ (teacherCode & 1);
+        const matchRaw = Number(!(d1 || d0));
+        const nevd = Number(!state.evaluated);
+        const evp = Number(state.eval && nevd);
+        const scoreClkN = Number(!(matchRaw && team.lock && evp));
+        nets.push({ cd, bd, any, clkSel, matchRaw, evp, nevd, scoreClkN });
+      }
+      return nets;
+    }
+
+    function settle() {
+      let stable = false;
+      let iterations = 0;
+      while (!stable && iterations < 10) {
+        iterations += 1;
+        let changed = false;
+
+        if (state.questionReset) {
+          if (state.evaluated !== 0) { state.evaluated = 0; changed = true; }
+          state.teams.forEach((team) => {
+            if (team.s1 !== 0 || team.s0 !== 0 || team.seld !== 0 || team.lock !== 0) changed = true;
+            team.s1 = 0;
+            team.s0 = 0;
+            team.seld = 0;
+            team.lock = 0;
+          });
+        }
+        if (state.scoreReset) {
+          state.teams.forEach((team) => {
+            if (team.score !== 0) changed = true;
+            team.score = 0;
+          });
+        }
+
+        const nets = deriveNets();
+        const evalN = !state.eval;
+        if (!state.questionReset && evalN && !state.previous.evalN) {
+          state.evaluated = 1;
+          changed = true;
+        }
+        state.previous.evalN = evalN;
+
+        for (let index = 0; index < state.teams.length; index += 1) {
+          const team = state.teams[index];
+          const net = nets[index];
+          const submitRising = team.inputs.SUBMIT && !state.previous.submit[index];
+          if (!state.questionReset && net.clkSel && !state.previous.clkSel[index]) {
+            if (team.s1 !== net.cd || team.s0 !== net.bd || team.seld !== 1) changed = true;
+            team.s1 = net.cd;
+            team.s0 = net.bd;
+            team.seld = 1;
+          }
+          if (!state.questionReset && submitRising) {
+            const nextLock = team.seld;
+            if (team.lock !== nextLock) changed = true;
+            team.lock = nextLock;
+          }
+          if (!state.scoreReset && state.previous.scoreClkN[index] && !net.scoreClkN) {
+            team.score = (team.score + 1) % 10;
+            changed = true;
+          }
+          state.previous.submit[index] = team.inputs.SUBMIT;
+          state.previous.clkSel[index] = net.clkSel;
+          state.previous.scoreClkN[index] = net.scoreClkN;
+        }
+        stable = !changed;
+      }
+      if (!stable) throw new Error("Circuit did not settle within 10 iterations.");
+      return deriveNets();
+    }
+
+    function driveTeam(index, signal, value, renderNow) {
+      const team = state.teams[index];
+      if (team.inputs[signal] === value) return;
+      team.inputs[signal] = value;
+      settle();
+      if (renderNow !== false) render();
+    }
+
+    function driveGlobal(signal, value, renderNow) {
+      if (state[signal] === value) return;
+      state[signal] = value;
+      settle();
+      if (renderNow !== false) render();
+    }
+
+    function driveTeacher(answer, renderNow) {
+      if (state.teacher === answer) return;
+      state.teacher = answer;
+      settle();
+      if (renderNow !== false) render();
+    }
+
+    // UI
+    function addEvent(message) {
+      state.events.unshift({ time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }), message });
+      state.events = state.events.slice(0, 20);
+      renderEvents();
+    }
+
+    function renderEvents() {
+      const list = document.getElementById("event-list");
+      if (!state.events.length) {
+        list.innerHTML = '<li class="empty-state">No events yet.</li>';
+        return;
+      }
+      list.innerHTML = state.events.map((entry) => '<li><span class="event-time">' + entry.time + '</span><span></span></li>').join("");
+      Array.from(list.children).forEach((item, index) => { item.lastElementChild.textContent = state.events[index].message; });
+    }
+
+    function handleTeamInput(index, signal, value) {
+      const team = state.teams[index];
+      const oldValue = team.inputs[signal];
+      if (oldValue === value) return;
+      const oldLock = team.lock;
+      const oldScores = state.teams.map((item) => item.score);
+      const oldEvaluated = state.evaluated;
+      team.inputs[signal] = value;
+      settle();
+      if (!state.suppressEvents && signal === "SUBMIT" && value && !oldValue) {
+        if (!oldLock && team.lock) addEvent("Team " + (index + 1) + " locked answer " + selectedAnswer(team));
+        else if (!team.seld) addEvent("Team " + (index + 1) + " submitted with no selection");
+      }
+      render();
+    }
+
+    function handleGlobalInput(signal, value) {
+      const oldValue = state[signal];
+      if (oldValue === value) return;
+      const oldScores = state.teams.map((team) => team.score);
+      const wasEvaluated = state.evaluated;
+      state[signal] = value;
+      settle();
+      if (!state.suppressEvents) {
+        if (signal === "questionReset" && value) addEvent("Question Reset");
+        if (signal === "scoreReset" && value) addEvent("Score Reset");
+        if (signal === "eval" && value) {
+          if (wasEvaluated) {
+            addEvent("Evaluate ignored (already evaluated)");
+          } else {
+            const scored = state.teams.map((team, index) => team.score === (oldScores[index] + 1) % 10 ? "Team " + (index + 1) + " +1" : null).filter(Boolean);
+            addEvent(scored.length ? "Evaluate: " + scored.join(", ") : "Evaluate: no correct locked answers");
+          }
+        }
+      }
+      render();
+    }
+
+    function bindMomentary(button, callback) {
+      let keyDown = false;
+      button.addEventListener("pointerdown", (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        callback(true);
+        button.classList.add("is-down");
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((name) => {
+        button.addEventListener(name, () => {
+          callback(false);
+          button.classList.remove("is-down");
+        });
+      });
+      button.addEventListener("keydown", (event) => {
+        if ((event.key === " " || event.key === "Enter") && !keyDown) {
+          event.preventDefault();
+          keyDown = true;
+          callback(true);
+          button.classList.add("is-down");
+        }
+      });
+      button.addEventListener("keyup", (event) => {
+        if ((event.key === " " || event.key === "Enter") && keyDown) {
+          event.preventDefault();
+          keyDown = false;
+          callback(false);
+          button.classList.remove("is-down");
+        }
+      });
+      button.addEventListener("blur", () => {
+        if (keyDown) {
+          keyDown = false;
+          callback(false);
+          button.classList.remove("is-down");
+        }
+      });
+    }
+
+    function render() {
+      const nets = settle();
+      const teacherCode = codeBits(state.teacher);
+      document.getElementById("teacher-code").textContent = bitsText((teacherCode >> 1) & 1, teacherCode & 1);
+      document.getElementById("teacher-answer").value = state.teacher;
+      state.teams.forEach((team, index) => {
+        const code = bitsText(team.s1, team.s0);
+        const stored = document.getElementById("stored-" + index);
+        stored.textContent = code;
+        stored.setAttribute("aria-label", "Team " + (index + 1) + " stored answer code " + code);
+        const display = document.getElementById("display-" + index);
+        display.setAttribute("aria-label", "Team " + (index + 1) + " score " + team.score);
+        const lit = SEGMENTS[team.score];
+        ["a", "b", "c", "d", "e", "f", "g"].forEach((segment) => {
+          document.querySelector('[data-segment="' + index + "-" + segment + '"]').classList.toggle("lit", lit.includes(segment));
+        });
+        const leds = { S1: team.s1, S0: team.s0, SELECTED: team.seld, LOCK: team.lock };
+        Object.keys(leds).forEach((name) => {
+          const element = document.querySelector('[data-led-team="' + index + '"][data-led="' + name + '"]');
+          element.classList.toggle("on", Boolean(leds[name]));
+          element.setAttribute("aria-label", "Team " + (index + 1) + " " + name + " LED " + (leds[name] ? "on" : "off"));
+        });
+        Object.keys(team.inputs).forEach((signal) => {
+          const button = document.querySelector('[data-team="' + index + '"][data-signal="' + signal + '"]');
+          if (button) button.classList.toggle("is-down", team.inputs[signal]);
+        });
+      });
+      const signalKeys = { CD: "cd", BD: "bd", ANY: "any", CLK_SEL: "clkSel", MATCH_RAW: "matchRaw", EVP: "evp", NEVD: "nevd", SCORE_CLK_N: "scoreClkN" };
+      signalNames.forEach((name) => {
+        const value = nets[0][signalKeys[name]];
+        const output = document.getElementById("signal-" + name);
+        output.textContent = String(value);
+        output.classList.toggle("high", Boolean(value));
+      });
+      renderComparator();
+      renderEvents();
+    }
+
+    function renderComparator() {
+      const team = state.teams[0];
+      const currentAnswer = selectedAnswer(team);
+      let markup = '<thead><tr><th scope="col">Stored / Teacher</th>' +
+        ANSWERS.map((answer) => '<th scope="col">' + answer + '<br><code>' + bitsText((CODES[answer] >> 1) & 1, CODES[answer] & 1) + '</code></th>').join("") +
+        '</tr></thead><tbody>';
+      ANSWERS.forEach((stored) => {
+        markup += '<tr><th scope="row">' + stored + ' <code>' + bitsText((CODES[stored] >> 1) & 1, CODES[stored] & 1) + '</code></th>';
+        ANSWERS.forEach((teacher) => {
+          const current = stored === currentAnswer && teacher === state.teacher;
+          const match = stored === teacher;
+          markup += '<td class="' + (match ? "match " : "") + (current ? "current" : "") + '" aria-label="Stored ' + stored + ', teacher ' + teacher + (match ? ", match" : ", no match") + (current ? ", current Team 1 combination" : "") + '">' + (match ? "MATCH" : "—") + '</td>';
+        });
+        markup += "</tr>";
+      });
+      document.getElementById("compare-table").innerHTML = markup + "</tbody>";
+    }
+
+    function pulseTeam(index, signal, renderNow) {
+      driveTeam(index, signal, true, renderNow);
+      driveTeam(index, signal, false, renderNow);
+    }
+
+    function pressAnswers(index, answer) {
+      pulseTeam(index, answer, false);
+    }
+
+    function pulseGlobal(signal, renderNow) {
+      driveGlobal(signal, true, renderNow);
+      driveGlobal(signal, false, renderNow);
+    }
+
+    function resetCircuit() {
+      state.suppressEvents = true;
+      if (!state.scoreReset) driveGlobal("scoreReset", true, false);
+      if (!state.questionReset) driveGlobal("questionReset", true, false);
+      for (let index = 0; index < 4; index += 1) {
+        ANSWERS.forEach((answer) => driveTeam(index, answer, false, false));
+        driveTeam(index, "SUBMIT", false, false);
+      }
+      driveGlobal("eval", false, false);
+      driveTeacher("A", false);
+      if (state.questionReset) driveGlobal("questionReset", false, false);
+      if (state.scoreReset) driveGlobal("scoreReset", false, false);
+      state.suppressEvents = false;
+      render();
+    }
+
+    function renderSelfTest() {
+      const list = document.getElementById("test-list");
+      const passed = state.selfTestResults.filter((item) => item.pass).length;
+      document.getElementById("test-summary").textContent = state.selfTestResults.length
+        ? passed + "/" + state.selfTestResults.length + " passed"
+        : "Not run yet.";
+      if (!state.selfTestResults.length) {
+        list.innerHTML = '<li class="empty-state">Run the self-test to verify the circuit.</li>';
+        return;
+      }
+      list.innerHTML = state.selfTestResults.map((item, index) =>
+        '<li class="' + (item.pass ? "pass" : "fail") + '"><span class="test-mark">' + (item.pass ? "PASS" : "FAIL") +
+        " " + (index + 1) + '.</span><span>' + item.name + (item.detail ? " — " + item.detail : "") + "</span></li>"
+      ).join("");
+    }
+
+    function assertCheck(condition, message) {
+      if (!condition) throw new Error(message);
+    }
+
+    function lockAnswer(index, answer) {
+      pressAnswers(index, answer);
+      pulseTeam(index, "SUBMIT", false);
+    }
+
+    // SELF-TEST
+    function runSelfTest() {
+      stopDemo(false);
+      state.suppressEvents = true;
+      const checks = [
+        ["Reset state is clean (all LEDs off, score 0)", () => {
+          resetCircuit();
+          const team = state.teams[0];
+          assertCheck(!team.s1 && !team.s0 && !team.seld && !team.lock && team.score === 0, "Team 1 did not reset.");
+        }],
+        ["SUBMIT with no selection does not lock", () => {
+          resetCircuit();
+          pulseTeam(0, "SUBMIT", false);
+          assertCheck(state.teams[0].lock === 0, "Lock asserted without selection.");
+        }],
+        ["A/B/C/D encode 00/01/10/11", () => {
+          resetCircuit();
+          ANSWERS.forEach((answer, code) => {
+            pressAnswers(0, answer);
+            const actual = (state.teams[0].s1 << 1) | state.teams[0].s0;
+            assertCheck(actual === code, answer + " encoded as " + actual.toString(2).padStart(2, "0") + ".");
+          });
+        }],
+        ["Last answer press wins before SUBMIT", () => {
+          resetCircuit();
+          pressAnswers(0, "A");
+          pressAnswers(0, "D");
+          assertCheck(state.teams[0].s1 === 1 && state.teams[0].s0 === 1, "The latest answer was not stored.");
+        }],
+        ["SUBMIT locks the selected answer", () => {
+          resetCircuit();
+          lockAnswer(0, "C");
+          assertCheck(state.teams[0].lock === 1 && selectedAnswer(state.teams[0]) === "C", "Selected answer was not locked.");
+        }],
+        ["Answer presses and extra SUBMIT after lock are ignored", () => {
+          resetCircuit();
+          lockAnswer(0, "B");
+          pressAnswers(0, "D");
+          pulseTeam(0, "SUBMIT", false);
+          assertCheck(state.teams[0].lock === 1 && selectedAnswer(state.teams[0]) === "B", "Locked answer changed.");
+        }],
+        ["Wrong teacher answer gives no score", () => {
+          resetCircuit();
+          lockAnswer(0, "A");
+          driveTeacher("B", false);
+          pulseGlobal("eval", false);
+          assertCheck(state.teams[0].score === 0, "Wrong answer scored.");
+        }],
+        ["Question Reset clears locks but keeps the score", () => {
+          resetCircuit();
+          lockAnswer(0, "A");
+          pulseGlobal("eval", false);
+          pulseGlobal("questionReset", false);
+          assertCheck(state.teams[0].score === 1 && !state.teams[0].lock && !state.teams[0].seld, "Question reset did not preserve score and clear lock.");
+        }],
+        ["Correct answer scores +1 on EVAL press", () => {
+          resetCircuit();
+          lockAnswer(0, "C");
+          driveTeacher("C", false);
+          driveGlobal("eval", true, false);
+          assertCheck(state.teams[0].score === 1, "Correct team did not score on press.");
+        }],
+        ["A second EVAL press does not score again", () => {
+          driveGlobal("eval", false, false);
+          driveGlobal("eval", true, false);
+          assertCheck(state.teams[0].score === 1, "Second evaluation changed the score.");
+        }],
+        ["A team that did not submit does not score", () => {
+          resetCircuit();
+          lockAnswer(0, "A");
+          pressAnswers(1, "A");
+          driveTeacher("A", false);
+          pulseGlobal("eval", false);
+          assertCheck(state.teams[0].score === 1 && state.teams[1].score === 0, "Unsubmitted team received a score.");
+        }],
+        ["Answer A (00) scores correctly", () => {
+          resetCircuit();
+          driveTeacher("A", false);
+          lockAnswer(0, "A");
+          pulseGlobal("eval", false);
+          assertCheck(state.teams[0].score === 1 && selectedAnswer(state.teams[0]) === "A", "Answer A did not match.");
+        }],
+        ["Score wraps 9 -> 0", () => {
+          resetCircuit();
+          driveTeacher("A", false);
+          for (let round = 0; round < 10; round += 1) {
+            lockAnswer(0, "A");
+            pulseGlobal("eval", false);
+            if (round < 9) pulseGlobal("questionReset", false);
+          }
+          assertCheck(state.teams[0].score === 0, "Ten points did not wrap to zero.");
+        }],
+        ["Score Reset clears scores but keeps locks", () => {
+          resetCircuit();
+          lockAnswer(0, "D");
+          driveTeacher("D", false);
+          pulseGlobal("eval", false);
+          driveGlobal("scoreReset", true, false);
+          assertCheck(state.teams[0].score === 0 && state.teams[0].lock === 1, "Score reset changed lock state or left score nonzero.");
+        }]
+      ];
+      const results = [];
+      checks.forEach(([name, check]) => {
+        try {
+          check();
+          results.push({ name, pass: true, detail: "" });
+        } catch (error) {
+          results.push({ name, pass: false, detail: error.message });
+        }
+      });
+      state.selfTestResults = results;
+      state.suppressEvents = false;
+      resetCircuit();
+      renderSelfTest();
+      const passed = results.filter((item) => item.pass).length;
+      addEvent("Self-test complete: " + passed + "/" + results.length + " passed");
+      document.getElementById("demo-status").textContent = "Self-test finished; the circuit has been reset.";
+    }
+
+    function stopDemo(logStop) {
+      if (state.demoTimer !== null) {
+        clearTimeout(state.demoTimer);
+        state.demoTimer = null;
+      }
+      if (state.demoRunning) {
+        state.demoRunning = false;
+        document.getElementById("stop-demo").disabled = true;
+        if (logStop !== false) addEvent("Auto demo stopped");
+        document.getElementById("demo-status").textContent = "Demo stopped.";
+      }
+    }
+
+    function runDemo() {
+      stopDemo(false);
+      resetCircuit();
+      state.demoRunning = true;
+      document.getElementById("stop-demo").disabled = false;
+      document.getElementById("demo-status").textContent = "Auto demo running (about 25 seconds).";
+      addEvent("Demo: reset; beginning a new round");
+      driveTeacher("C");
+      const steps = [
+        () => {
+          pressAnswers(0, "C"); pressAnswers(2, "C");
+          addEvent("Demo: Teams 1 and 3 choose the correct answer C");
+        },
+        () => {
+          pressAnswers(1, "A"); pressAnswers(3, "A");
+          addEvent("Demo: Teams 2 and 4 choose the wrong answer A");
+        },
+        () => {
+          pulseTeam(0, "SUBMIT"); pulseTeam(1, "SUBMIT");
+          addEvent("Demo: Teams 1 and 2 submit and lock");
+        },
+        () => {
+          pulseTeam(2, "SUBMIT"); pulseTeam(3, "SUBMIT");
+          addEvent("Demo: Teams 3 and 4 submit and lock");
+        },
+        () => {
+          pulseGlobal("eval");
+          addEvent("Demo: Evaluate; Teams 1 and 3 score");
+        },
+        () => {
+          pulseGlobal("eval");
+          addEvent("Demo: second Evaluate is ignored");
+        },
+        () => {
+          pulseGlobal("questionReset");
+          addEvent("Demo: Question Reset clears locks; scores remain");
+        },
+        () => {
+          state.demoRunning = false;
+          state.demoTimer = null;
+          document.getElementById("stop-demo").disabled = true;
+          document.getElementById("demo-status").textContent = "Demo complete. Teams 1 and 3 retain one point.";
+          render();
+        }
+      ];
+      let step = 0;
+      const runNext = () => {
+        if (!state.demoRunning) return;
+        if (step >= steps.length) return;
+        steps[step]();
+        step += 1;
+        render();
+        if (state.demoRunning) state.demoTimer = setTimeout(runNext, 3000);
+      };
+      state.demoTimer = setTimeout(runNext, 3000);
+    }
+
+    document.querySelectorAll("[data-team][data-signal]").forEach((button) => {
+      const index = Number(button.dataset.team);
+      const signal = button.dataset.signal;
+      bindMomentary(button, (value) => handleTeamInput(index, signal, value));
+    });
+    bindMomentary(document.getElementById("eval-button"), (value) => handleGlobalInput("eval", value));
+    bindMomentary(document.getElementById("question-reset"), (value) => handleGlobalInput("questionReset", value));
+    bindMomentary(document.getElementById("score-reset"), (value) => handleGlobalInput("scoreReset", value));
+    document.getElementById("teacher-answer").addEventListener("change", (event) => {
+      driveTeacher(event.target.value);
+    });
+    document.getElementById("self-test").addEventListener("click", runSelfTest);
+    document.getElementById("auto-demo").addEventListener("click", runDemo);
+    document.getElementById("stop-demo").addEventListener("click", () => stopDemo(true));
+
+    render();
+    addEvent("System ready: all teams and scores reset");
+  </script>
+</body>
+</html>
