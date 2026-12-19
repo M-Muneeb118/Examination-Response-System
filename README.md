@@ -2,7 +2,7 @@
 
 A software simulation of a four-team quiz response system implemented with digital logic—no microcontroller.
 
-> **[▶ Open the Live Demo](https://m-muneeb118.github.io/Examination-Response-System/)**
+> **[▶ Open the Live Demo](https://http://muneebch.me/Examination-Response-System//Examination-Response-System/)**
 
 ## Overview and features
 
@@ -125,7 +125,7 @@ The evaluated flag is set when EVAL is released. Consequently, the first EVAL pr
 
 ### Web simulator
 
-Open the [live simulator](https://m-muneeb118.github.io/Examination-Response-System/) or open [`docs/index.html`](docs/index.html) locally in a browser. Click **Run self-test** to run its 14 checks.
+Open the [live simulator](https://http://muneebch.me/Examination-Response-System//Examination-Response-System/) or open [`docs/index.html`](docs/index.html) locally in a browser. Click **Run self-test** to run its 14 checks.
 
 ## Verification
 
